@@ -53,6 +53,17 @@ function buildResult(input: Input): CalculationResult {
   };
 
   return {
+    formula: 'ax² + bx + c = 0，求根公式 x = (−b ± √(b² − 4ac)) ÷ (2a)，判别式 Δ = b² − 4ac',
+    substituted: `${input.a}x² + ${input.b}x + ${input.c} = 0；Δ = ${input.b}² − 4×${input.a}×${input.c}`,
+    steps: [
+      { label: '计算判别式', expression: `Δ = ${input.b}² − 4×${input.a}×${input.c}`, result: `Δ = ${round2(solution.discriminant)}` },
+      { label: '分析根的情况', expression: '根据 Δ 的符号判断', result: labels[solution.type] },
+      ...solution.roots.map((root, index) => ({
+        label: `求第 ${index + 1} 个根`,
+        expression: `x = (−(${input.b}) ${index === 0 ? '+' : '−'} √Δ) ÷ (2×${input.a})`,
+        result: typeof root === 'number' ? `x = ${round2(root)}` : `x = ${root}`,
+      })),
+    ],
     summary: [
       { label: '方程', value: equation, emphasis: true },
       { label: '判别式 Δ', value: String(round2(solution.discriminant)) },

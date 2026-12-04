@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { formatNumber, round2 } from '../../core/format';
+import { formatNumber, formatMoney, round2 } from '../../core/format';
 import type { CalculatorModule, CalculationResult, FieldDef } from '../../core/types';
 
 const CURRENCIES = ['CNY', 'USD', 'EUR', 'JPY', 'GBP', 'HKD', 'KRW', 'AUD', 'CAD', 'SGD', 'THB'] as const;
@@ -34,6 +34,13 @@ export function calculateExchangeRate(input: Input): CalculationResult {
   const isReference = Math.abs(input.rate - ref) < 1e-9;
 
   return {
+    formula: '目标金额 = 原金额 × 汇率（1 单位原币 = 汇率 × 目标币）',
+    substituted: `${input.amount} ${input.from} × ${input.rate} = ? ${input.to}`,
+    steps: [
+      { label: '确认汇率', expression: `1 ${input.from} = ${input.rate} ${input.to}`, result: `汇率 ${input.rate}` },
+      { label: '换算金额', expression: `${input.amount} × ${input.rate}`, result: `${formatMoney(Number(input.amount) * Number(input.rate))} ${input.to}` },
+      { label: '反向参考', expression: `1 ${input.to} = ${Number((1 / Number(input.rate)).toFixed(4))} ${input.from}`, result: `逆汇率 ${Number((1 / Number(input.rate)).toFixed(4))}` },
+    ],
     summary: [
       { label: '换算结果', value: `${formatNumber(round2(converted), 4)} ${input.to}`, emphasis: true },
       { label: '输入金额', value: `${formatNumber(input.amount, 2)} ${input.from}` },

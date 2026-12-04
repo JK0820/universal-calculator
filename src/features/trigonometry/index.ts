@@ -37,6 +37,14 @@ export function calculateTrigonometry(input: Input): CalculationResult {
   });
 
   return {
+    formula: 'sin = 对边÷斜边，cos = 邻边÷斜边，tan = 对边÷邻边；弧度 = 角度 × π ÷ 180',
+    substituted: `θ = ${input.angle}${input.unit === 'degree' ? '°' : ' rad'} → ${Number(rad.toFixed(6))} rad`,
+    steps: [
+      { label: '换算弧度', expression: input.unit === 'degree' ? `${input.angle} × π ÷ 180` : `已是弧度 ${input.angle}`, result: `${Number(rad.toFixed(6))} rad` },
+      { label: '计算 sin', expression: `sin(${Number(rad.toFixed(4))})`, result: readable(sin) },
+      { label: '计算 cos', expression: `cos(${Number(rad.toFixed(4))})`, result: readable(cos) },
+      { label: '计算 tan', expression: 'sin ÷ cos', result: readable(tan) },
+    ],
     summary: [
       { label: 'sin', value: readable(sin), emphasis: true, hint: '对边 ÷ 斜边' },
       { label: 'cos', value: readable(cos), hint: '邻边 ÷ 斜边' },

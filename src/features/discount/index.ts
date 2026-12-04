@@ -47,6 +47,24 @@ function buildResult(input: Input): CalculationResult {
   }
   summary.push({ label: '共节省', value: `${formatMoney(r.saved)} 元` });
   return {
+    formula: '折后价 = 原价 × (折扣 ÷ 10)；满减价 = 原价 − 减免（达标时）；叠加 = 折后价 − 减免',
+    substituted: `原价 ${input.price}，折扣 ${input.discount} 折，满 ${input.full} 减 ${input.cut}`,
+    steps: [
+      { label: '计算直接打折', expression: `${input.price} × ${input.discount} ÷ 10`, result: `${formatMoney(r.discountPrice)} 元` },
+      { label: '计算满减', expression: `${input.price} − ${input.cut}（达标判断）`, result: r.reductionPrice !== null ? `${formatMoney(r.reductionPrice)} 元` : '不达标' },
+      { label: '对比叠加方案', expression: '先打折再满减 vs 单独使用', result: `最优到手 ${formatMoney(r.best)} 元` },
+    ],
+    diagrams: [{
+      kind: 'bars',
+      title: '优惠方案对比 · 数形结合',
+      items: [
+        { label: '原价', value: input.price, valueText: formatMoney(input.price), color: '#9aa5b1' },
+        { label: '直接打折', value: r.discountPrice, valueText: formatMoney(r.discountPrice), color: '#7fa9e0' },
+        ...(r.reductionPrice !== null ? [{ label: '满减', value: r.reductionPrice, valueText: formatMoney(r.reductionPrice), color: '#e8b84a' }] : []),
+        { label: '最优到手', value: r.best, valueText: formatMoney(r.best), color: '#4fb3a4' },
+      ],
+      unit: ' 元',
+    }],
     summary,
     notes: [
       '「8 折」输入 8，即按原价的 80% 成交。',

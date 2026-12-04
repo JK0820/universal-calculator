@@ -42,6 +42,21 @@ function buildResult(input: Input): CalculationResult {
     points.push({ label: `${Math.round(year)}年`, value: round2(balanceAt(input, Math.round(year))) });
   }
   return {
+    formula: input.method === 'single'
+      ? '单利：本息 = 本金 × (1 + 年利率 × 年限)'
+      : input.method === 'yearly'
+        ? '年复利：本息 = 本金 × (1 + 年利率)^年限'
+        : '月复利：本息 = 本金 × (1 + 年利率÷12)^(年限×12)',
+    substituted: input.method === 'single'
+      ? `本息 = ${input.principal} × (1 + ${input.rate}% × ${input.years})`
+      : input.method === 'yearly'
+        ? `本息 = ${input.principal} × (1 + ${input.rate}%)^${input.years}`
+        : `本息 = ${input.principal} × (1 + ${input.rate}%÷12)^(${input.years}×12)`,
+    steps: [
+      { label: '确定计息方式', expression: METHOD_LABELS[input.method], result: `年利率 ${input.rate}% × ${input.years} 年` },
+      { label: '计算本息合计', expression: input.method === 'single' ? `${input.principal} × (1 + ${input.rate}% × ${input.years})` : input.method === 'yearly' ? `${input.principal} × (1 + ${input.rate}%)^${input.years}` : `${input.principal} × (1 + ${round2(input.rate / 12)}%)^${input.years * 12}`, result: `${formatMoney(final)} 元` },
+      { label: '扣除本金得利息', expression: `${formatMoney(final)} − ${input.principal}`, result: `${formatMoney(interest)} 元` },
+    ],
     summary: [
       { label: '到期本息合计', value: `${formatMoney(final)} 元`, hint: `存款 ${formatMoney(input.principal, 0)} 元`, emphasis: true },
       { label: '利息总额', value: `${formatMoney(interest)} 元` },

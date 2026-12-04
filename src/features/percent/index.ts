@@ -93,6 +93,20 @@ function buildResult(input: Input): CalculationResult {
     });
   }
   return {
+    formula: input.mode === 'of'
+      ? '结果 = X × P%'
+      : input.mode === 'isWhat'
+        ? 'P = X ÷ Y × 100%'
+        : '变化率 = (新值 − 原值) ÷ |原值| × 100%',
+    substituted: input.mode === 'of'
+      ? `${input.x} × ${input.y}%`
+      : input.mode === 'isWhat'
+        ? `${input.x} ÷ ${input.y} × 100%`
+        : `(${input.y} − ${input.x}) ÷ |${input.x}| × 100%`,
+    steps: [
+      { label: '识别计算模式', expression: input.mode === 'of' ? '求百分之几' : input.mode === 'isWhat' ? '求占比' : '求增减变化', result: r.headline },
+      { label: '代入公式', expression: '按所选模式计算', result: String(r.main) },
+    ],
     summary,
     notes: [
       '涨跌幅 =（新值 − 原值）÷ |原值| × 100%，原值为负时方向会反转，请留意。',

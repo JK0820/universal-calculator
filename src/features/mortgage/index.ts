@@ -61,6 +61,16 @@ function buildResult(input: Input): CalculationResult {
   const isEqualPayment = input.method === 'equal-payment';
 
   return {
+    formula: isEqualPayment
+      ? '等额本息：月供 M = P×r×(1+r)^n ÷ ((1+r)^n − 1)，组合贷分别计算后合并'
+      : '等额本金：月供 = 本金÷n + 剩余本金×月利率，组合贷分别计算后合并',
+    substituted: `商贷 ${input.commercialAmount} 万 @${input.commercialRate}% + 公积金 ${input.fundAmount} 万 @${input.fundRate}% × ${input.years} 年`,
+    steps: [
+      { label: '换算月利率与期数', expression: `商贷月利率 ${round2(input.commercialRate / 12)}%，期数 ${input.years * 12}`, result: `${input.method}` },
+      { label: '首月月供', expression: '按还款方式计算（商贷 + 公积金）', result: `${formatMoney(rows[0].payment)} 元` },
+      { label: '利息合计', expression: '各期利息累加', result: `${formatMoney(totalInterest)} 元` },
+      { label: '本息合计', expression: `贷款 ${formatMoney(input.commercialAmount + input.fundAmount)} 万 + 利息`, result: `${formatMoney(totalPayment)} 元` },
+    ],
     summary: [
       {
         label: isEqualPayment ? '每月月供' : '首月月供',

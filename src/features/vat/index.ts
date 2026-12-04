@@ -38,8 +38,23 @@ export function calculateVat(input: Input) {
 function buildResult(input: Input): CalculationResult {
   const { net, tax, gross } = calculateVat(input);
   return {
+    formula: input.mode === 'including'
+      ? '不含税价 = 含税价 ÷ (1 + 税率)；税额 = 含税价 − 不含税价'
+      : '含税价 = 不含税价 × (1 + 税率)；税额 = 含税价 − 不含税价',
+    substituted: input.mode === 'including'
+      ? `不含税价 = ${input.amount} ÷ (1 + ${input.rate}%)`
+      : `含税价 = ${input.amount} × (1 + ${input.rate}%)`,
+    steps: input.mode === 'including'
+      ? [
+          { label: '换算不含税价', expression: `${input.amount} ÷ (1 + ${input.rate}%)`, result: `${formatMoney(net)} 元` },
+          { label: '计算税额', expression: `${input.amount} − ${formatMoney(net)}`, result: `${formatMoney(tax)} 元` },
+        ]
+      : [
+          { label: '计算含税价', expression: `${input.amount} × (1 + ${input.rate}%)`, result: `${formatMoney(gross)} 元` },
+          { label: '计算税额', expression: `${formatMoney(gross)} − ${input.amount}`, result: `${formatMoney(tax)} 元` },
+        ],
     summary: [
-      { label: input.mode === 'including' ? '价税合计' : '价税合计', value: `${formatMoney(gross)} 元`, emphasis: true },
+      { label: '价税合计', value: `${formatMoney(gross)} 元`, emphasis: true },
       { label: '不含税金额', value: `${formatMoney(net)} 元` },
       { label: '增值税额', value: `${formatMoney(tax)} 元`, hint: `税率 ${Number(input.rate)}%` },
     ],

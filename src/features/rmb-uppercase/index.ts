@@ -69,6 +69,13 @@ export function calculateRmbUppercase(input: Input): CalculationResult {
   const upper = toRmbUppercase(input.amount);
   const cents = Math.round(input.amount * 100);
   return {
+    formula: '按中文数字读法分段：个/万/亿 各四位一级，小数角分用「角」「分」，末尾加「整」',
+    substituted: `${input.amount} 元`,
+    steps: [
+      { label: '拆分整数与小数', expression: `整数部分 + 角分`, result: `${input.amount} = 整数 + 小数` },
+      { label: '整数分段转写', expression: '四位一级：个、万、亿', result: '见下方大写金额' },
+      { label: '补「整」字', expression: '小数为 0 时末尾加「整」', result: '按票据规范处理' },
+    ],
     summary: [
       { label: '大写金额', value: upper, emphasis: true },
       { label: '小写金额', value: `¥ ${formatMoney(cents / 100, 2)}` },

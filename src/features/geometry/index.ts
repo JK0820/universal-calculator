@@ -66,6 +66,39 @@ export function calculateGeometry(input: Input): CalculationResult {
       ];
 
   return {
+    formula: SHAPE_META[input.shape].formula,
+    substituted: (() => {
+      const dims = ['a', 'b', 'c', 'h', 'r'].map((key) => ({ key, v: input[key as keyof typeof input] })).filter((d) => typeof d.v === 'number');
+      return `${SHAPE_META[input.shape].formula}　代入：${dims.map((d) => `${d.key}=${d.v}`).join('，')}`;
+    })(),
+    steps: [
+      { label: '确定图形与公式', expression: SHAPE_META[input.shape].label, result: SHAPE_META[input.shape].formula },
+      is3D
+        ? { label: '计算体积', expression: SHAPE_META[input.shape].formula.split('，')[0], result: `${round2(volume)} 立方单位` }
+        : { label: '计算面积', expression: SHAPE_META[input.shape].formula, result: `${round2(area)} 平方单位` },
+      is3D
+        ? { label: '计算表面积', expression: SHAPE_META[input.shape].formula.split('，')[1] ?? '表面积公式', result: `${round2(surface)} 平方单位` }
+        : { label: '取近似值', expression: `π ≈ ${round2(PI)}`, result: `${round2(area)} 平方单位` },
+    ],
+    diagrams: [(() => {
+      const dims: Record<string, number> = {};
+      for (const key of ['a', 'b', 'c', 'h', 'r']) {
+        const v = input[key as keyof typeof input];
+        if (typeof v === 'number') dims[key] = v;
+      }
+      const shapeMap: Record<string, 'square' | 'rectangle' | 'triangle' | 'trapezoid' | 'circle' | 'cube' | 'cuboid' | 'cylinder' | 'cone' | 'sphere'> = {
+        square: 'square', rectangle: 'rectangle', triangle: 'triangle', parallelogram: 'rectangle',
+        trapezoid: 'trapezoid', circle: 'circle', cube: 'cube', cuboid: 'cuboid',
+        cylinder: 'cylinder', cone: 'cone', sphere: 'sphere',
+      };
+      return {
+        kind: 'shape' as const,
+        title: `${SHAPE_META[input.shape].label} · 数形结合`,
+        shape: shapeMap[input.shape] ?? 'rectangle',
+        dims,
+        caption: is3D ? `体积 ${round2(volume)} · 表面积 ${round2(surface)}` : `面积 ${round2(area)}`,
+      };
+    })()],
     summary,
     notes: [
       `公式：${SHAPE_META[input.shape].formula}（π 取 ${round2(PI)}）。`,

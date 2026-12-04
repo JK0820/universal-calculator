@@ -53,10 +53,57 @@ export interface ResultChart {
   yUnit?: string;
 }
 
+/** 计算过程中的一步：代入表达式 + 中间结果 */
+export interface FormulaStep {
+  label?: string;
+  expression: string;
+  result?: string;
+}
+
+/** 数形结合：几何图形 */
+export interface ShapeDiagram {
+  kind: 'shape';
+  title: string;
+  shape: 'square' | 'rectangle' | 'circle' | 'triangle' | 'trapezoid' | 'ellipse' | 'sector'
+    | 'cube' | 'cuboid' | 'cylinder' | 'cone' | 'sphere';
+  dims: Record<string, number>;
+  caption?: string;
+}
+
+/** 数形结合：区间仪表（BMI、血压等） */
+export interface GaugeDiagram {
+  kind: 'gauge';
+  title: string;
+  value: number;
+  valueText: string;
+  min: number;
+  max: number;
+  zones: { label: string; from: number; to: number; color: string }[];
+  unit?: string;
+}
+
+/** 数形结合：对比条形 */
+export interface BarsDiagram {
+  kind: 'bars';
+  title: string;
+  items: { label: string; value: number; valueText?: string; color?: string }[];
+  unit?: string;
+}
+
+export type ResultDiagram = ShapeDiagram | GaugeDiagram | BarsDiagram;
+
 export interface CalculationResult {
   summary: ResultItem[];
+  /** 公式（符号形式） */
+  formula?: string;
+  /** 代入数值后的公式 */
+  substituted?: string;
+  /** 分步计算过程 */
+  steps?: FormulaStep[];
   table?: ResultTable;
   chart?: ResultChart;
+  /** 数形结合图（可多张） */
+  diagrams?: ResultDiagram[];
   notes?: string[];
 }
 

@@ -30,6 +30,12 @@ export function convertBase(input: Input) {
 function buildResult(input: Input): CalculationResult {
   const { parsed, result } = convertBase(input);
   return {
+    formula: '进制转换：先转十进制（按权展开求和），再除目标进制取余倒排',
+    substituted: `${input.value}（${input.from} 进制）→ ${input.to} 进制`,
+    steps: [
+      { label: '按权展开转十进制', expression: `${input.value}（${input.from} 进制）各位 × 权重求和`, result: '十进制中间值' },
+      { label: '除目标进制取余', expression: `十进制 ÷ ${input.to} 取余倒排`, result: '目标进制结果' },
+    ],
     summary: [
       { label: '转换结果', value: result, hint: `${input.to} 进制`, emphasis: true },
       { label: '十进制值', value: String(parsed) },

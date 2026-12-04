@@ -19,6 +19,22 @@ export function calculateEllipse(input: Input): CalculationResult {
   const focusType = major === minor ? '圆（两焦点重合于圆心）' : `焦点在${input.a >= input.b ? '横' : '纵'}轴上`;
 
   return {
+    formula: '面积 S = πab；焦距 c = √|a² − b²|；离心率 e = c ÷ a；周长 ≈ π[3(a+b) − √((3a+b)(a+3b))]（拉马努金）',
+    substituted: `a = ${major}，b = ${minor}；S = π×${major}×${minor}，c = √|${major}² − ${minor}²|`,
+    steps: [
+      { label: '识别长短半轴', expression: `比较 ${input.a} 与 ${input.b}`, result: `a = ${major}，b = ${minor}` },
+      { label: '计算面积', expression: `π × ${major} × ${minor}`, result: `${round2(area)}` },
+      { label: '计算焦距', expression: `√(${major}² − ${minor}²)`, result: `${round2(c)}` },
+      { label: '计算离心率', expression: `${round2(c)} ÷ ${major}`, result: `${Number(eccentricity.toFixed(4))}` },
+      { label: '计算周长（近似）', expression: '拉马努金近似公式', result: `${round2(circumference)}` },
+    ],
+    diagrams: [{
+      kind: 'shape',
+      title: '椭圆 · 数形结合',
+      shape: 'ellipse',
+      dims: { a: major, b: minor },
+      caption: `面积 ${round2(area)} · 离心率 ${Number(eccentricity.toFixed(4))}`,
+    }],
     summary: [
       { label: '面积 S = πab', value: round2(area).toLocaleString('zh-CN'), emphasis: true },
       { label: '周长（近似）', value: round2(circumference).toLocaleString('zh-CN'), hint: '拉马努金公式' },

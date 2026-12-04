@@ -73,6 +73,23 @@ function buildResult(input: Input): CalculationResult {
   };
 
   return {
+    formula: input.method === 'equal-payment'
+      ? '等额本息：每期还款 M = P×r×(1+r)^n ÷ ((1+r)^n − 1)'
+      : input.method === 'equal-principal'
+        ? '等额本金：每期还款 = 本金÷n + 剩余本金×月利率'
+        : '先息后本：每期利息 = 本金×月利率，期末还本',
+    substituted: input.method === 'equal-payment'
+      ? `M = ${input.principal}×${round2(input.annualRate / 12)}%×(1+${round2(input.annualRate / 12)}%)^${input.years * 12} ÷ ((1+${round2(input.annualRate / 12)}%)^${input.years * 12} − 1)`
+      : input.method === 'equal-principal'
+        ? `每期本金 = ${input.principal} ÷ ${input.years * 12}，逐月递减计息`
+        : `月利息 = ${input.principal} × ${round2(input.annualRate / 12)}%`,
+    steps: [
+      { label: '换算月利率', expression: `${input.annualRate}% ÷ 12`, result: `${round2(input.annualRate / 12)}%` },
+      { label: '计算期数', expression: `${input.years} 年 × 12`, result: `${input.years * 12} 期` },
+      { label: '首期还款', expression: '按所选还款方式计算', result: `${formatMoney(plan.firstPayment)} 元` },
+      { label: '利息合计', expression: '各期利息累加', result: `${formatMoney(plan.totalInterest)} 元` },
+      { label: '还款总额', expression: `${input.principal} + ${formatMoney(plan.totalInterest)}`, result: `${formatMoney(plan.totalPayment)} 元` },
+    ],
     summary: [
       { label: '首期还款', value: `${formatMoney(plan.firstPayment)} 元`, emphasis: true },
       { label: '末期还款', value: `${formatMoney(plan.lastPayment)} 元` },

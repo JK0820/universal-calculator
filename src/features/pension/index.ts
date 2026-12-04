@@ -69,6 +69,14 @@ function buildResult(input: Input): CalculationResult {
   }));
 
   return {
+    formula: '月养老金 = 基础养老金 + 个人账户养老金；基础 = (社平工资 + 本人指数化月均工资) ÷ 2 × 缴费年限 × 1%；个人账户 = 账户累计额 ÷ 计发月数',
+    substituted: `月养老金 = 基础(${formatMoney(result.basic)}) + 个人账户(${formatMoney(result.account)})`,
+    steps: [
+      { label: '基础养老金', expression: `(社平工资 + 本人指数化月均) ÷ 2 × ${input.paidYears} 年 × 1%`, result: `${formatMoney(result.basic)} 元/月` },
+      { label: '个人账户养老金', expression: `账户累计 ${formatMoney(result.projectedAccount)} ÷ 计发月数 ${result.divisor}`, result: `${formatMoney(result.account)} 元/月` },
+      { label: '合计月养老金', expression: '两部分相加', result: `${formatMoney(result.total)} 元/月` },
+      { label: '养老金替代率', expression: `月养老金 ÷ 退休前月收入`, result: formatPercent(result.replacement) },
+    ],
     summary: [
       { label: '预计月养老金', value: `${formatMoney(result.total)} 元`, emphasis: true },
       { label: '基础养老金', value: `${formatMoney(result.basic)} 元` },

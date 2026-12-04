@@ -155,6 +155,13 @@ export function calculateKinship(input: Input): CalculationResult {
     : person.generation < 0 ? `晚辈（低 ${Math.abs(person.generation)} 辈）` : '同辈';
 
   return {
+    formula: '关系链逐步推理：从「我」出发，按「的」拆分关系节点，叠加辈分与性别推得称呼',
+    substituted: `输入：${input.relation}`,
+    steps: [
+      { label: '拆分关系链', expression: `${input.relation} 按「的」拆分`, result: path.length ? path.join(' → ') : person.term },
+      { label: '推算辈分与性别', expression: '每步叠加辈分偏移与性别', result: generationLabel },
+      { label: '查表或规则得出称呼', expression: '中文亲属称谓规范', result: person.term },
+    ],
     summary: [
       { label: '称呼你', value: person.term, emphasis: true, hint: `即「你的${input.relation}」` },
       { label: '辈分', value: generationLabel },

@@ -40,7 +40,18 @@ export function calculateCompound(input: Input) {
 
 function buildResult(input: Input): CalculationResult {
   const result = calculateCompound(input);
+  const months = input.years * 12;
+  const monthlyRate = input.annualRate / 100 / 12;
   return {
+    formula: '复利终值 FV = P×(1+r)^n + PMT×[((1+r)^n − 1) ÷ r]　（r=月利率，n=月数）',
+    substituted: `FV = ${input.initial}×(1+${round2(monthlyRate * 100)}%)^${months} + ${input.monthly}×[((1+${round2(monthlyRate * 100)}%)^${months} − 1) ÷ ${round2(monthlyRate * 100)}%]`,
+    steps: [
+      { label: '换算月利率', expression: `月利率 r = ${input.annualRate}% ÷ 12`, result: `${round2(monthlyRate * 100)}%` },
+      { label: '计算期数', expression: `期数 n = ${input.years} 年 × 12`, result: `${months} 期` },
+      { label: '本金复利部分', expression: `${input.initial}×(1+${round2(monthlyRate * 100)}%)^${months}`, result: formatMoney(round2(input.initial * Math.pow(1 + monthlyRate, months))) },
+      { label: '定投复利部分', expression: `${input.monthly}×[((1+${round2(monthlyRate * 100)}%)^${months} − 1) ÷ ${round2(monthlyRate * 100)}%]`, result: formatMoney(round2(result.finalValue - input.initial * Math.pow(1 + monthlyRate, months))) },
+      { label: '合计期末资产', expression: '两部分相加', result: `${formatMoney(result.finalValue)} 元` },
+    ],
     summary: [
       { label: '期末总资产', value: `${formatMoney(result.finalValue)} 元`, emphasis: true },
       { label: '累计投入', value: `${formatMoney(result.totalContributed)} 元` },

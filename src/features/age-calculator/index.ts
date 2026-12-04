@@ -75,6 +75,13 @@ function buildResult(input: Input): CalculationResult {
   const ref = input.ref || new Date().toISOString().slice(0, 10);
   const r = calculateAge(input.birth, ref);
   return {
+    formula: '年龄 = 参考日期 − 出生日期，按年/月/日分段借位计算；总天数 = 两日期相差天数',
+    substituted: `${input.ref} − ${input.birth}`,
+    steps: [
+      { label: '计算总天数', expression: `${input.ref} − ${input.birth}`, result: '相差天数' },
+      { label: '按年月日拆分', expression: '先算年，再算月，剩余为日（月末借位）', result: '年 / 月 / 日' },
+      { label: '生肖与星座', expression: '按出生年份与月日推算', result: '见结果卡片' },
+    ],
     summary: [
       { label: '精确年龄', value: `${r.years} 岁 ${r.months} 个月 ${r.days} 天`, hint: `截至 ${ref}`, emphasis: true },
       { label: '出生至今总天数', value: `${r.totalDays.toLocaleString('zh-CN')} 天` },

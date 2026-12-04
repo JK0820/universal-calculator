@@ -49,6 +49,13 @@ function buildResult(input: Input): CalculationResult {
   const gap = round2(result.targetToday - input.currentAssets);
 
   return {
+    formula: `FIRE 目标资产 = 年支出 ÷ 提取率（默认 4% 法则即 ×25）`,
+    substituted: `年支出 = ${input.monthlyExpense}×12 = ${input.monthlyExpense * 12}；目标 = 年支出 ÷ ${input.withdrawalRate}%`,
+    steps: [
+      { label: '计算年支出', expression: `${input.monthlyExpense} × 12`, result: `${formatMoney(input.monthlyExpense * 12)} 元/年` },
+      { label: '按提取率法则计算目标', expression: `${input.monthlyExpense * 12} ÷ ${input.withdrawalRate}%`, result: `${formatMoney(result.targetToday)} 元` },
+      { label: '预计达成时间', expression: `按年结余 ${formatMoney(input.annualSavings)} 与收益率 ${input.annualReturn}% 测算`, result: result.achievedYear !== null ? `第 ${result.achievedYear} 年达成` : '按当前进度暂无法达成' },
+    ],
     summary: [
       {
         label: 'FIRE 目标资产（当前购买力）',

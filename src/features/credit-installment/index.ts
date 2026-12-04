@@ -35,6 +35,15 @@ export function installmentValues(input: Input) {
 function buildResult(input: Input): CalculationResult {
   const v = installmentValues(input);
   return {
+    formula: '每期还款 = 本金 ÷ 期数 + 本金 × 手续费率；真实年化由 IRR 解方程 Σ 每期还款 ÷ (1+r)^t = 本金',
+    substituted: `每期 = ${input.amount} ÷ ${input.months} + ${input.amount} × ${input.feeRate}%`,
+    steps: [
+      { label: '每期手续费', expression: `${input.amount} × ${input.feeRate}%`, result: `${formatMoney(v.monthlyFee)} 元` },
+      { label: '每期应还', expression: `${input.amount} ÷ ${input.months} + ${formatMoney(v.monthlyFee)}`, result: `${formatMoney(v.monthlyPayment)} 元` },
+      { label: '手续费总额', expression: `${formatMoney(v.monthlyFee)} × ${input.months}`, result: `${formatMoney(v.totalFee)} 元` },
+      { label: '名义年化', expression: `${input.feeRate}% × 12`, result: formatPercent(v.nominalApr) },
+      { label: '真实年化（IRR）', expression: '解 r：Σ 每期还款÷(1+r)^t = 本金', result: formatPercent(v.realApr) },
+    ],
     summary: [
       { label: '每期应还总额', value: `${formatMoney(v.monthlyPayment)} 元`, hint: '本金 + 手续费', emphasis: true },
       { label: '每期手续费', value: `${formatMoney(v.monthlyFee)} 元` },

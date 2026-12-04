@@ -103,6 +103,12 @@ function buildResult(input: Input): CalculationResult {
   }
 
   return {
+    formula: '换算值 = 输入值 × (原单位系数 ÷ 目标单位系数)；温度按摄氏度中转',
+    substituted: `${input.value} ${source.label} → ${target.label}，系数比 ${Number(((source.factor ?? 1) / (target.factor ?? 1)).toFixed(6))}`,
+    steps: [
+      { label: '查找单位系数', expression: `${source.label} 系数 ${source.factor ?? 1}，${target.label} 系数 ${target.factor ?? 1}`, result: '同量纲系数' },
+      { label: '计算换算值', expression: `${input.value} × ${Number(((source.factor ?? 1) / (target.factor ?? 1)).toFixed(6))}`, result: `${formatMoney(round2(converted), 6)} ${target.label}` },
+    ],
     summary: [
       {
         label: '换算结果',

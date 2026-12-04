@@ -65,6 +65,14 @@ function buildResult(input: Input): CalculationResult {
   const s = calculateStats(parseNumbers(input.data));
   const modeText = s.modes.length ? s.modes.map((v) => formatMoney(v)).join('、') : '无（各数只出现一次）';
   return {
+    formula: '平均数 x̄ = Σx ÷ n；样本方差 s² = Σ(x − x̄)² ÷ (n−1)；标准差 s = √s²',
+    substituted: `n = ${s.count}，Σx = ${round2(s.sum)}；x̄ = ${round2(s.sum)} ÷ ${s.count}`,
+    steps: [
+      { label: '计算总和与个数', expression: 'Σx，n', result: `Σx = ${round2(s.sum)}，n = ${s.count}` },
+      { label: '计算平均数', expression: `${round2(s.sum)} ÷ ${s.count}`, result: `${formatMoney(round2(s.mean), 4)}` },
+      { label: '计算样本方差', expression: 'Σ(x − x̄)² ÷ (n−1)', result: `${formatMoney(round2(s.sampleVariance), 4)}` },
+      { label: '计算标准差', expression: `√方差`, result: `${formatMoney(round2(s.sampleStd), 4)}` },
+    ],
     summary: [
       { label: '平均数', value: formatMoney(round2(s.mean), 4), emphasis: true },
       { label: '中位数', value: formatMoney(round2(s.median), 4) },

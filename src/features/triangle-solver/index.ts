@@ -105,6 +105,29 @@ const resolveFields = (values: Record<string, unknown>): FieldDef[] => {
 function buildResult(input: Input): CalculationResult {
   const t = solveTriangle(input);
   return {
+    formula: input.type === 'sss'
+      ? '海伦公式：S = √[p(p−a)(p−b)(p−c)]，p = (a+b+c)÷2；余弦定理求角'
+      : input.type === 'sas'
+        ? '余弦定理：c² = a² + b² − 2ab·cosC；S = ½·a·b·sinC'
+        : '正弦定理：a÷sinA = b÷sinB = c÷sinC；A+B+C = 180°',
+    substituted: input.type === 'sss'
+      ? `a = ${input.a}，b = ${input.b}，c = ${input.c}`
+      : input.type === 'sas'
+        ? `b = ${input.b}，A = ${input.angleA}°（夹角），c = ${input.c}`
+        : `A = ${input.angleA}°，B = ${input.angleB}°，c = ${input.c}`,
+    steps: [
+      { label: '确定已知条件', expression: input.type === 'sss' ? '边边边 SSS' : input.type === 'sas' ? '边角边 SAS' : '角边角 ASA', result: `求三边三角` },
+      { label: '求出未知量', expression: input.type === 'sss' ? '余弦定理求角' : input.type === 'sas' ? '余弦定理求第三边' : '内角和 + 正弦定理', result: `a=${t.a}，b=${t.b}，c=${t.c}` },
+      { label: '计算面积', expression: input.type === 'sss' ? '海伦公式' : '½·a·b·sinC', result: String(t.area) },
+      { label: '计算周长', expression: 'a + b + c', result: String(t.perimeter) },
+    ],
+    diagrams: [{
+      kind: 'shape',
+      title: '三角形 · 数形结合',
+      shape: 'triangle',
+      dims: { a: Number(t.a), b: Number(t.b), c: Number(t.c), h: Number((2 * Number(t.area) / Math.max(Number(t.c), 0.0001)).toFixed(2)) },
+      caption: `A=${t.angleA}° B=${t.angleB}° C=${t.angleC}° · 面积 ${t.area}`,
+    }],
     summary: [
       { label: '三边 a / b / c', value: `${t.a} / ${t.b} / ${t.c}`, emphasis: true },
       { label: '三角 A / B / C', value: `${t.angleA}° / ${t.angleB}° / ${t.angleC}°` },

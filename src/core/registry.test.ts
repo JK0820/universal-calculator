@@ -6,8 +6,8 @@ describe('计算器注册中心', () => {
   it('注册全部 36 个计算器且无重复 id', () => {
     registerAllCalculators();
     const calculators = listCalculators();
-    expect(calculators).toHaveLength(36);
-    expect(new Set(calculators.map((item) => item.id)).size).toBe(36);
+    expect(calculators).toHaveLength(43);
+    expect(new Set(calculators.map((item) => item.id)).size).toBe(43);
   });
 
   it('按类目筛选返回正确结果', () => {

@@ -27,6 +27,13 @@ export function calculateFuel(input: Input) {
 function buildResult(input: Input): CalculationResult {
   const r = calculateFuel(input);
   return {
+    formula: '百公里油耗 = 耗油量 ÷ 行驶里程 × 100；每公里油费 = 耗油量 × 油价 ÷ 行驶里程',
+    substituted: `油耗 = ${input.fuelUsed} ÷ ${input.distance} × 100；油费 = ${input.fuelUsed} × ${input.price} ÷ ${input.distance}`,
+    steps: [
+      { label: '计算百公里油耗', expression: `${input.fuelUsed} ÷ ${input.distance} × 100`, result: 'L/100km' },
+      { label: '计算每公里油费', expression: `${input.fuelUsed} × ${input.price} ÷ ${input.distance}`, result: '元/km' },
+      { label: '本次总油费', expression: `${input.fuelUsed} × ${input.price}`, result: '元' },
+    ],
     summary: [
       { label: '百公里油耗', value: `${r.per100.toFixed(2)} 升`, hint: r.level, emphasis: true },
       { label: '本次加油总花费', value: `${formatMoney(r.totalCost)} 元` },

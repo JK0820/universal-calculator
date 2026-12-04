@@ -22,6 +22,28 @@ function buildResult(input: Input): CalculationResult {
   const maxWeight = 23.9 * heightMeters * heightMeters;
 
   return {
+    formula: 'BMI = 体重(kg) ÷ 身高(m)²；BMR（Mifflin-St Jeor）= 10×体重 + 6.25×身高 − 5×年龄 ± 5/161',
+    substituted: `BMI = ${input.weight} ÷ (${round2(heightMeters)}²)；BMR = 10×${input.weight} + 6.25×${input.height} − 5×${input.age} ${input.gender === 'male' ? '+ 5' : '− 161'}`,
+    steps: [
+      { label: '身高换算', expression: `${input.height} cm ÷ 100`, result: `${heightMeters} m` },
+      { label: '计算 BMI', expression: `${input.weight} ÷ (${heightMeters}²) = ${input.weight} ÷ ${round2(heightMeters * heightMeters)}`, result: round2(bmi).toFixed(2) },
+      { label: '计算基础代谢 BMR', expression: `10×${input.weight} + 6.25×${input.height} − 5×${input.age}`, result: `${formatMoney(Math.round(bmr))} 千卡/天` },
+    ],
+    diagrams: [{
+      kind: 'gauge',
+      title: 'BMI 分级 · 数形结合',
+      value: bmi,
+      valueText: round2(bmi).toFixed(1),
+      min: 14,
+      max: 36,
+      unit: 'BMI',
+      zones: [
+        { label: '偏瘦', from: 14, to: 18.5, color: '#7fa9e0' },
+        { label: '正常', from: 18.5, to: 24, color: '#4fb3a4' },
+        { label: '超重', from: 24, to: 28, color: '#e8b84a' },
+        { label: '肥胖', from: 28, to: 36, color: '#e07a5f' },
+      ],
+    }],
     summary: [
       { label: 'BMI 指数', value: round2(bmi).toFixed(2), hint: level, emphasis: true },
       { label: '体重分类', value: level },

@@ -28,6 +28,21 @@ export function calculateSector(radius: number, angle: number) {
 function buildResult(input: Input): CalculationResult {
   const s = calculateSector(input.radius, input.angle);
   return {
+    formula: '弧长 l = r × θ（θ 弧度）；扇形面积 S = ½·r²·θ = (角度÷360)×πr²；弦长 = 2r·sin(θ÷2)',
+    substituted: `r = ${input.radius}，θ = ${input.angle}° → ${Number((input.angle * Math.PI / 180).toFixed(4))} rad`,
+    steps: [
+      { label: '角度转弧度', expression: `${input.angle} × π ÷ 180`, result: `${Number((input.angle * Math.PI / 180).toFixed(4))} rad` },
+      { label: '计算弧长', expression: `${input.radius} × ${Number((input.angle * Math.PI / 180).toFixed(4))}`, result: String(s.arc) },
+      { label: '计算扇形面积', expression: `½ × ${input.radius}² × ${Number((input.angle * Math.PI / 180).toFixed(4))}`, result: String(s.sectorArea) },
+      { label: '计算弦长', expression: `2 × ${input.radius} × sin(${Number((input.angle / 2).toFixed(2))}°)`, result: String(s.chord) },
+    ],
+    diagrams: [{
+      kind: 'shape',
+      title: '扇形 · 数形结合',
+      shape: 'sector',
+      dims: { r: input.radius, angle: input.angle },
+      caption: `弧长 ${s.arc} · 扇形面积 ${s.sectorArea}`,
+    }],
     summary: [
       { label: '弧长', value: String(s.arc), hint: `圆心角 ${input.angle}°`, emphasis: true },
       { label: '扇形面积', value: String(s.sectorArea), hint: 'S = ½·r²·θ（θ 为弧度）' },

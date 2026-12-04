@@ -31,6 +31,13 @@ import { triangleSolverCalculator } from './triangle-solver';
 import { sectorCalculator } from './sector';
 import { bodyFatCalculator } from './body-fat';
 import { tdeeCalculator } from './tdee';
+import { idealWeightCalculator } from './ideal-weight';
+import { dueDateCalculator } from './due-date';
+import { menstrualCalculator } from './menstrual';
+import { calorieBurnCalculator } from './calorie-burn';
+import { sleepCycleCalculator } from './sleep-cycle';
+import { waterIntakeCalculator } from './water-intake';
+import { bloodPressureCalculator } from './blood-pressure';
 import { ageCalculator } from './age-calculator';
 import { fuelConsumptionCalculator } from './fuel-consumption';
 import { discountCalculator } from './discount';
@@ -56,6 +63,13 @@ export function registerAllCalculators(): void {
     bmiCalculator,
     bodyFatCalculator,
     tdeeCalculator,
+    idealWeightCalculator,
+    dueDateCalculator,
+    menstrualCalculator,
+    calorieBurnCalculator,
+    sleepCycleCalculator,
+    waterIntakeCalculator,
+    bloodPressureCalculator,
     quadraticCalculator,
     geometryCalculator,
     trigonometryCalculator,

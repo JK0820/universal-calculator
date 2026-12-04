@@ -50,6 +50,23 @@ export function calculateTdee(input: Input) {
 function buildResult(input: Input): CalculationResult {
   const r = calculateTdee(input);
   return {
+    formula: 'BMR = 10×体重 + 6.25×身高 − 5×年龄 ± 5/161（Mifflin-St Jeor）；TDEE = BMR × 活动系数',
+    substituted: `BMR = 10×${input.weight} + 6.25×${input.height} − 5×${input.age} ${input.gender === 'male' ? '+ 5' : '− 161'}；TDEE = BMR × ${input.activity}`,
+    steps: [
+      { label: '计算基础代谢 BMR', expression: `10×${input.weight} + 6.25×${input.height} − 5×${input.age}`, result: `${formatMoney(r.bmr)} 千卡` },
+      { label: '计算每日总消耗 TDEE', expression: `${formatMoney(r.bmr)} × ${input.activity}`, result: `${formatMoney(r.tdee)} 千卡` },
+      { label: '按目标调整', expression: `目标系数 → ${formatMoney(r.target)} 千卡`, result: `蛋白质 ${r.protein}g / 脂肪 ${r.fat}g / 碳水 ${r.carbs}g` },
+    ],
+    diagrams: [{
+      kind: 'bars',
+      title: '每日热量分配 · 数形结合',
+      items: [
+        { label: '基础代谢 BMR', value: r.bmr, valueText: formatMoney(r.bmr), color: '#7fa9e0' },
+        { label: '每日总消耗 TDEE', value: r.tdee, valueText: formatMoney(r.tdee), color: '#4fb3a4' },
+        { label: '目标摄入', value: r.target, valueText: formatMoney(r.target), color: '#e8b84a' },
+      ],
+      unit: ' 千卡',
+    }],
     summary: [
       { label: '建议每日摄入', value: `${formatMoney(r.target, 0)} 千卡`, hint: GOAL_LABELS[input.goal], emphasis: true },
       { label: '基础代谢 BMR', value: `${formatMoney(r.bmr, 0)} 千卡/天` },

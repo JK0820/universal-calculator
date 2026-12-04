@@ -65,6 +65,39 @@ function buildResult(input: Input): CalculationResult {
   const fatMass = round2((input.weight * bf) / 100);
   const leanMass = round2(input.weight - fatMass);
   return {
+    formula: input.gender === 'male'
+      ? '男性体脂率 = 495 ÷ (1.0324 − 0.19077×log10(腰围−颈围) + 0.15456×log10(身高)) − 450'
+      : '女性体脂率 = 495 ÷ (1.29579 − 0.35004×log10(腰围+臀围−颈围) + 0.22100×log10(身高)) − 450',
+    substituted: input.gender === 'male'
+      ? `腰 ${input.waist}，颈 ${input.neck}，身高 ${input.height}`
+      : `腰 ${input.waist}，臀 ${input.hip}，颈 ${input.neck}，身高 ${input.height}`,
+    steps: [
+      { label: '计算围度对数值', expression: input.gender === 'male' ? `log10(${input.waist} − ${input.neck})` : `log10(${input.waist} + ${input.hip} − ${input.neck})`, result: 'log10 值' },
+      { label: '代入 Navy 公式', expression: '495 ÷ (密度项) − 450', result: `${bf.toFixed(1)}%` },
+      { label: '计算脂肪与去脂体重', expression: `脂肪 = ${input.weight} × ${bf.toFixed(1)}%`, result: `脂肪 ${fatMass} kg / 去脂 ${leanMass} kg` },
+    ],
+    diagrams: [{
+      kind: 'gauge',
+      title: '体脂率 · 数形结合',
+      value: bf,
+      valueText: `${bf.toFixed(1)}%`,
+      min: 3,
+      max: 45,
+      unit: '体脂率',
+      zones: input.gender === 'male'
+        ? [
+            { label: '偏瘦', from: 3, to: 11, color: '#7fa9e0' },
+            { label: '正常', from: 11, to: 21, color: '#4fb3a4' },
+            { label: '偏高', from: 21, to: 26, color: '#e8b84a' },
+            { label: '肥胖', from: 26, to: 45, color: '#e07a5f' },
+          ]
+        : [
+            { label: '偏瘦', from: 3, to: 16, color: '#7fa9e0' },
+            { label: '正常', from: 16, to: 25, color: '#4fb3a4' },
+            { label: '偏高', from: 25, to: 30, color: '#e8b84a' },
+            { label: '肥胖', from: 30, to: 45, color: '#e07a5f' },
+          ],
+    }],
     summary: [
       { label: '体脂率', value: `${bf.toFixed(1)}%`, hint: levelFor(input.gender, bf), emphasis: true },
       { label: '体重分级', value: levelFor(input.gender, bf) },

@@ -24,6 +24,14 @@ export function calculateRoi(input: Input) {
 function buildResult(input: Input): CalculationResult {
   const result = calculateRoi(input);
   return {
+    formula: '总收益率 = (期末价值 − 初始投入) ÷ 初始投入 × 100%；年化收益率 = (期末价值 ÷ 初始投入)^(1÷年数) − 1',
+    substituted: `总收益率 = (${input.finalValue} − ${input.initial}) ÷ ${input.initial} × 100%；年化 = (${input.finalValue} ÷ ${input.initial})^(1÷${input.years}) − 1`,
+    steps: [
+      { label: '累计盈亏', expression: `${input.finalValue} − ${input.initial}`, result: `${formatMoney(result.profit)} 元` },
+      { label: '投资倍率', expression: `${input.finalValue} ÷ ${input.initial}`, result: `${result.multiple.toFixed(4)} 倍` },
+      { label: '总收益率', expression: `(${result.multiple.toFixed(4)} − 1) × 100%`, result: formatPercent(result.totalReturn) },
+      { label: '年化收益率', expression: `${result.multiple.toFixed(4)}^(1÷${input.years}) − 1`, result: formatPercent(result.annualized) },
+    ],
     summary: [
       { label: '总收益率', value: formatPercent(result.totalReturn), emphasis: true },
       { label: '年化收益率', value: formatPercent(result.annualized) },

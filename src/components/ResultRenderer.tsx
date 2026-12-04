@@ -1,4 +1,5 @@
 import type { CalculationResult, ResultChart } from '../core/types';
+import { DiagramRenderer } from './DiagramRenderer';
 
 function LineChart({ chart }: { chart: ResultChart }) {
   const width = 620;
@@ -48,6 +49,45 @@ function LineChart({ chart }: { chart: ResultChart }) {
 export function ResultRenderer({ result }: { result: CalculationResult }) {
   return (
     <div className="space-y-4">
+      {result.formula ? (
+        <div className="glass p-4">
+          <h3 className="mb-2 text-sm font-medium text-[#1d3a35]">📐 计算公式</h3>
+          <div className="rounded-xl bg-white/70 px-4 py-3 font-mono text-sm leading-relaxed text-[#1d3a35]">
+            {result.formula}
+          </div>
+        </div>
+      ) : null}
+
+      {result.substituted ? (
+        <div className="glass p-4">
+          <h3 className="mb-2 text-sm font-medium text-[#1d3a35]">🔢 代入数值</h3>
+          <div className="rounded-xl border border-[#4fb3a4]/30 bg-[#4fb3a4]/8 px-4 py-3 font-mono text-sm leading-relaxed text-[#23413c]">
+            {result.substituted}
+          </div>
+        </div>
+      ) : null}
+
+      {result.steps?.length ? (
+        <div className="glass p-4">
+          <h3 className="mb-3 text-sm font-medium text-[#1d3a35]">🧮 计算过程</h3>
+          <ol className="space-y-2">
+            {result.steps.map((step, index) => (
+              <li key={index} className="rounded-xl bg-white/70 px-4 py-3">
+                {step.label ? (
+                  <div className="mb-1 text-xs text-[#7d8f8b]">第 {index + 1} 步 · {step.label}</div>
+                ) : (
+                  <div className="mb-1 text-xs text-[#7d8f8b]">第 {index + 1} 步</div>
+                )}
+                <div className="font-mono text-sm text-[#23413c]">{step.expression}</div>
+                {step.result ? (
+                  <div className="mt-1 font-mono text-sm font-medium text-[#3e9e90]">= {step.result}</div>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {result.summary.map((item) => (
           <div
@@ -64,6 +104,8 @@ export function ResultRenderer({ result }: { result: CalculationResult }) {
           </div>
         ))}
       </div>
+
+      {result.diagrams?.length ? <DiagramRenderer diagrams={result.diagrams} /> : null}
 
       {result.chart ? <LineChart chart={result.chart} /> : null}
 

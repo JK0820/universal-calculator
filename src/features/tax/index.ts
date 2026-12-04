@@ -69,6 +69,14 @@ export function calculateIncomeTax(input: Input) {
 function buildResult(input: Input): CalculationResult {
   const result = calculateIncomeTax(input);
   return {
+    formula: '应纳税所得额 = 年收入 − 60000 − 专项扣除 − 专项附加扣除；应纳税额 = 应纳税所得额 × 税率 − 速算扣除数',
+    substituted: `年收入 = ${input.monthlySalary}×${input.months} + 奖金 ${input.bonus}；月专项 ${input.monthlySocial + input.monthlySpecial + input.monthlyOther}`,
+    steps: [
+      { label: '计算年收入', expression: `${input.monthlySalary}×${input.months} + ${input.bonus}`, result: `${formatMoney(result.annualSalary)} 元` },
+      { label: '计算应纳税所得额', expression: `年收入 − 60000 − 年专项扣除`, result: `${formatMoney(result.taxable)} 元` },
+      { label: '计算个税合计', expression: '工资薪金税 + 年终奖税', result: `${formatMoney(result.totalTax)} 元` },
+      { label: '税后收入', expression: `年收入 − 个税`, result: `${formatMoney(result.netIncome)} 元` },
+    ],
     summary: [
       { label: '全年应纳税额', value: `${formatMoney(result.totalTax)} 元`, emphasis: true },
       { label: '综合所得税额', value: `${formatMoney(result.salaryTax)} 元` },

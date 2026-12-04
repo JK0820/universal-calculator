@@ -34,6 +34,13 @@ function buildResult(input: Input): CalculationResult {
   });
 
   return {
+    formula: '实际购买力 = 金额 ÷ (1 + 通胀率)^年数；未来名义金额 = 金额 × (1 + 通胀率)^年数',
+    substituted: `购买力 = ${input.amount} ÷ (1 + ${input.rate}%)^${input.years}；名义 = ${input.amount} × (1 + ${input.rate}%)^${input.years}`,
+    steps: [
+      { label: '计算通胀累积系数', expression: `(1 + ${input.rate}%)^${input.years}`, result: result.factor.toFixed(4) },
+      { label: '未来名义金额', expression: `${input.amount} × ${result.factor.toFixed(4)}`, result: `${formatMoney(result.futureNominal)} 元` },
+      { label: '当前金额的实际购买力', expression: `${input.amount} ÷ ${result.factor.toFixed(4)}`, result: `${formatMoney(result.futurePurchasingPower)} 元` },
+    ],
     summary: [
       { label: '未来名义金额', value: `${formatMoney(result.futureNominal)} 元`, hint: `${input.years} 年后`, emphasis: true },
       { label: '实际购买力', value: `${formatMoney(result.futurePurchasingPower)} 元`, hint: '按当前物价' },

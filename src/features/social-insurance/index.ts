@@ -56,6 +56,14 @@ function buildResult(input: Input): CalculationResult {
   rows.push(['合计', formatMoney(result.personalTotal), formatMoney(result.companyTotal), formatMoney(result.total)]);
 
   return {
+    formula: '个人缴纳 = 缴费基数 × (养老% + 医疗% + 失业%)；单位缴纳 = 缴费基数 × (养老% + 医疗% + 失业% + 工伤% + 生育%)',
+    substituted: `个人 = ${input.base} × (8% + 2% + 0.5%)；单位按各险种比例合计`,
+    steps: [
+      { label: '确定缴费基数', expression: `按输入基数计算`, result: `${formatMoney(input.base)} 元/月` },
+      { label: '个人每月合计', expression: '各险种个人部分累加', result: `${formatMoney(result.personalTotal)} 元` },
+      { label: '单位每月合计', expression: '各险种单位部分累加', result: `${formatMoney(result.companyTotal)} 元` },
+      { label: '每月五险一金总额', expression: '个人 + 单位', result: `${formatMoney(result.total)} 元` },
+    ],
     summary: [
       { label: '个人每月缴纳', value: `${formatMoney(result.personalTotal)} 元`, emphasis: true },
       { label: '单位每月缴纳', value: `${formatMoney(result.companyTotal)} 元` },

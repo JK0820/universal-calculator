@@ -124,6 +124,16 @@ export function calculatePhysics(input: Input): CalculationResult {
   const def = DEFS[input.formula];
   const result = def.calc(input.a, input.b, input.c);
   return {
+    formula: def.formula,
+    substituted: (() => {
+      const parts = [input.a, input.b, input.c].filter((v) => typeof v === 'number' && !Number.isNaN(v));
+      return `${def.formula}　代入：${parts.join('，')}`;
+    })(),
+    steps: [
+      { label: '选用公式', expression: def.label, result: def.formula },
+      { label: '代入已知量', expression: `a=${input.a}${input.b != null ? `，b=${input.b}` : ''}${input.c != null ? `，c=${input.c}` : ''}`, result: `SI 单位制` },
+      { label: '计算结果', expression: def.formula, result: `${formatNumber(round2(result.value), 4)} ${result.unit}` },
+    ],
     summary: [
       { label: result.label, value: `${formatNumber(round2(result.value), 4)} ${result.unit}`, emphasis: true },
       { label: '所用公式', value: def.formula },

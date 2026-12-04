@@ -31,6 +31,17 @@ export function calculateSequence(input: Input): CalculationResult {
     : (step === 1 ? 'aₙ = a₁，Sₙ = n·a₁' : 'aₙ = a₁·qⁿ⁻¹，Sₙ = a₁(1−qⁿ)/(1−q)');
 
   return {
+    formula: isArithmetic
+      ? '等差数列：通项 an = a1 + (n−1)d；前 n 项和 Sn = n(a1 + an) ÷ 2'
+      : '等比数列：通项 an = a1 × q^(n−1)；前 n 项和 Sn = a1(1 − q^n) ÷ (1 − q)（q≠1）',
+    substituted: isArithmetic
+      ? `a1 = ${input.a1}，d = ${input.step}，n = ${input.n}`
+      : `a1 = ${input.a1}，q = ${input.step}，n = ${input.n}`,
+    steps: [
+      { label: '确定数列类型', expression: isArithmetic ? '等差数列' : '等比数列', result: isArithmetic ? `公差 d = ${input.step}` : `公比 q = ${input.step}` },
+      { label: '计算通项 an', expression: isArithmetic ? `${input.a1} + (${input.n}−1)×${input.step}` : `${input.a1} × ${input.step}^(${input.n}−1)`, result: `${round2(an)}` },
+      { label: '计算前 n 项和 Sn', expression: isArithmetic ? `${input.n}×(${input.a1} + ${round2(an)}) ÷ 2` : `${input.a1}×(1 − ${input.step}^${input.n}) ÷ (1 − ${input.step})`, result: `${round2(sum)}` },
+    ],
     summary: [
       { label: isArithmetic ? '第 n 项 aₙ' : '第 n 项 aₙ', value: formatNumber(round2(an), 6), emphasis: true },
       { label: '前 n 项和 Sₙ', value: formatNumber(round2(sum), 6) },

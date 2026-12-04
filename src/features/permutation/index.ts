@@ -40,6 +40,14 @@ function buildResult(input: Input): CalculationResult {
     ? groupDigits(factorial.toString())
     : `${groupDigits(factorial.toString())}（${(Number(factorial) / 1e6).toExponential(4)} × 10⁶ 量级）`;
   return {
+    formula: `排列 A(n,r) = n! ÷ (n−r)!；组合 C(n,r) = n! ÷ [r! × (n−r)!]`,
+    substituted: `n = ${n}，r = ${r}；A(${n},${r}) = ${n}! ÷ ${n - r}!；C(${n},${r}) = ${n}! ÷ (${r}! × ${n - r}!)`,
+    steps: [
+      { label: '计算 n 的阶乘', expression: `${n}!`, result: factorialText },
+      { label: '计算排列数', expression: `${n}! ÷ ${n - r}!`, result: groupDigits(p.toString()) },
+      { label: '计算组合数', expression: `${n}! ÷ (${r}! × ${n - r}!)`, result: groupDigits(c.toString()) },
+      { label: '关系验证', expression: `C × ${r}! = P`, result: `${groupDigits(c.toString())} × ${r}! = ${groupDigits(p.toString())}` },
+    ],
     summary: [
       { label: `排列数 P(${n}, ${r})`, value: groupDigits(p.toString()), hint: 'A(n,r) = n! ÷ (n−r)!，考虑顺序', emphasis: true },
       { label: `组合数 C(${n}, ${r})`, value: groupDigits(c.toString()), hint: '不考虑顺序' },

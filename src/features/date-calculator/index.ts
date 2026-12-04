@@ -36,6 +36,13 @@ export function calculateDate(input: Input) {
 function buildResult(input: Input): CalculationResult {
   const result = calculateDate(input);
   return {
+    formula: '日期间隔 = 结束日期 − 开始日期；日期加减 = 开始日期 ± 天数',
+    substituted: `间隔：${input.end} − ${input.start}；加减：${input.start} + ${input.daysToAdd} 天`,
+    steps: [
+      { label: '计算日期间隔', expression: `${input.end} − ${input.start}`, result: '相差天数' },
+      { label: '折算周/月/年', expression: '天数 ÷ 7 / 30 / 365', result: '约数' },
+      { label: '日期加减', expression: `${input.start} + ${input.daysToAdd} 天`, result: '目标日期' },
+    ],
     summary: [
       { label: '两次日期间隔', value: `${result.diffDays} 天`, emphasis: true },
       { label: '折合周数', value: `${formatMoney(result.weeks, 2)} 周` },

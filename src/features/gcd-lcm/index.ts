@@ -64,6 +64,13 @@ function buildResult(input: Input): CalculationResult {
   const g = gcd(values);
   const l = lcm(values);
   return {
+    formula: 'GCD 为最大公约数（辗转相除法）；LCM = (a × b) ÷ GCD(a,b)（可两两迭代）',
+    substituted: `求 ${values.join('、')} 的 GCD 与 LCM`,
+    steps: [
+      { label: '质因数分解', expression: values.slice(0, 5).map((v) => `${v}=${primeFactorize(v)}`).join('，'), result: '见下方分解表' },
+      { label: '计算最大公约数', expression: '各质因数最小幂次相乘', result: String(g) },
+      { label: '计算最小公倍数', expression: '各质因数最大幂次相乘', result: l.toString() },
+    ],
     summary: [
       { label: '最大公约数 GCD', value: String(g), emphasis: true },
       { label: '最小公倍数 LCM', value: l.toString() },

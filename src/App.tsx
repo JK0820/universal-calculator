@@ -14,6 +14,8 @@ const CALC_ICONS: Record<string, string> = {
   compound: '📈', fire: '🔥', inflation: '📉', roi: '💰',
   'deposit-interest': '🏦', 'credit-installment': '💸', vat: '🧾',
   bmi: '💪', 'body-fat': '🏃', tdee: '🍽️',
+  'ideal-weight': '⚖️', 'due-date': '🤰', menstrual: '🌸',
+  'calorie-burn': '🔥', 'sleep-cycle': '😴', 'water-intake': '💧', 'blood-pressure': '❤️',
   quadratic: '∑', geometry: '📏', trigonometry: '📡', ellipse: '⚪', sequence: '🔢',
   physics: '⚙️', statistics: '📊', permutation: '🎲', 'gcd-lcm': '🔗',
   'triangle-solver': '△', sector: '🥧',
@@ -137,6 +139,19 @@ export default function App() {
   };
 
   const runCalculation = () => compute(calculator.id, values, true);
+
+  /** 输入数值时实时代入公式显示 */
+  const livePreview = useMemo(() => {
+    if (!calculator) return null;
+    const parsed = calculator.schema.safeParse(values);
+    if (!parsed.success) return null;
+    try {
+      const preview = calculator.calculate(parsed.data);
+      return { formula: preview.formula, substituted: preview.substituted };
+    } catch {
+      return null;
+    }
+  }, [calculator, values]);
 
   const resetValues = () => {
     const defaults = { ...calculator.defaults };
@@ -313,6 +328,20 @@ export default function App() {
           />
         ))}
       </div>
+      {livePreview?.formula ? (
+        <div className="mt-4 rounded-2xl border border-[#4fb3a4]/25 bg-white/55 p-4">
+          <div className="text-xs text-[#7d8f8b]">📐 计算公式</div>
+          <div className="mt-1 font-mono text-sm leading-relaxed text-[#1d3a35]">{livePreview.formula}</div>
+          {livePreview.substituted ? (
+            <>
+              <div className="mt-3 text-xs text-[#7d8f8b]">🔢 代入数值（随输入实时更新）</div>
+              <div className="mt-1 rounded-xl bg-[#4fb3a4]/8 px-3 py-2 font-mono text-sm leading-relaxed text-[#23413c]">
+                {livePreview.substituted}
+              </div>
+            </>
+          ) : null}
+        </div>
+      ) : null}
       <div className="mt-5 flex gap-2">
         <button
           type="button"
